@@ -1,0 +1,5 @@
+jenis_data,nis_siswa,semester_kode,mapel_kode,jenis_nilai,skor,tanggal_presensi,status_presensi
+nilai,2026001,2026-GANJIL,MTK,uh,85,,
+nilai,2026001,2026-GANJIL,KJR-1,praktik,90,,
+presensi,2026001,2026-GANJIL,,,,2026-11-10,H
+presensi,2026002,2026-GANJIL,,,,2026-11-10,H

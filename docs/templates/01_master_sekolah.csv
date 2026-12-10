@@ -1,0 +1,9 @@
+tipe_master,kode,nama,bidang_atau_kelompok,tingkat_atau_kkm,tanggal_mulai,tanggal_selesai,is_aktif
+kompetensi,TJKT,Teknik Jaringan Komputer & Telekomunikasi,Teknologi Informasi,,,,1
+kompetensi,PPLG,Pengembangan Perangkat Lunak & Gim,Teknologi Informasi,,,,1
+kelas,X,Kelas X,,10,,,1
+kelas,XI,Kelas XI,,11,,,1
+tahun_ajaran,2026/2027,Tahun Ajaran 2026/2027,,,2026-07-13,2027-06-19,1
+semester,2026-GANJIL,Semester Ganjil 2026/2027,Ganjil,,2026-07-13,2026-12-20,1
+mapel,MTK,Matematika Kejuruan,Umum,75,,,1
+mapel,KJR-1,Kompetensi Keahlian TJKT,Kejuruan,78,,,1

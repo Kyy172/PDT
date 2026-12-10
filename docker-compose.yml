@@ -1,0 +1,152 @@
+services:
+  mysql-core:
+    image: mysql:8.0
+    container_name: simklaster-mysql-core
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_CORE_PASSWORD:-secret}
+      MYSQL_DATABASE: ${DB_CORE_DATABASE:-klaster_core}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_core_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --server-id=1 --log-bin=mysql-bin --gtid-mode=ON --enforce-gtid-consistency=ON
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_CORE_PASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-akademik:
+    image: mysql:8.0
+    container_name: simklaster-mysql-akademik
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_AKADEMIK_PASSWORD:-secret}
+      MYSQL_DATABASE: ${DB_AKADEMIK_DATABASE:-klaster_akademik}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_akademik_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --server-id=2 --log-bin=mysql-bin --gtid-mode=ON --enforce-gtid-consistency=ON
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_AKADEMIK_PASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-sarpras:
+    image: mysql:8.0
+    container_name: simklaster-mysql-sarpras
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_SARPRAS_PASSWORD:-secret}
+      MYSQL_DATABASE: ${DB_SARPRAS_DATABASE:-klaster_sarpras}
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_sarpras_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --server-id=3 --log-bin=mysql-bin --gtid-mode=ON --enforce-gtid-consistency=ON
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_SARPRAS_PASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-analitik:
+    image: mysql:8.0
+    container_name: simklaster-mysql-analitik
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ANALITIK_PASSWORD:-secret}
+      MYSQL_DATABASE: ${DB_ANALITIK_DATABASE:-klaster_analitik}
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_analitik_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --server-id=4 --log-bin=mysql-bin --gtid-mode=ON --enforce-gtid-consistency=ON
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ANALITIK_PASSWORD:-secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  klaster-service:
+    build:
+      context: ./klaster-service
+      dockerfile: Dockerfile
+    container_name: simklaster-python-ml
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simklaster-laravel-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      DB_CORE_HOST: mysql-core
+      DB_CORE_PORT: 3306
+      DB_CORE_PASSWORD: ${DB_CORE_PASSWORD:-secret}
+      DB_AKADEMIK_HOST: mysql-akademik
+      DB_AKADEMIK_PORT: 3306
+      DB_AKADEMIK_PASSWORD: ${DB_AKADEMIK_PASSWORD:-secret}
+      DB_SARPRAS_HOST: mysql-sarpras
+      DB_SARPRAS_PORT: 3306
+      DB_SARPRAS_PASSWORD: ${DB_SARPRAS_PASSWORD:-secret}
+      DB_ANALITIK_HOST: mysql-analitik
+      DB_ANALITIK_PORT: 3306
+      DB_ANALITIK_PASSWORD: ${DB_ANALITIK_PASSWORD:-secret}
+      KLASTER_SERVICE_URL: http://klaster-service:8001
+    depends_on:
+      mysql-core:
+        condition: service_healthy
+      mysql-akademik:
+        condition: service_healthy
+      mysql-sarpras:
+        condition: service_healthy
+      mysql-analitik:
+        condition: service_healthy
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  queue-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simklaster-queue-worker
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DB_CORE_HOST: mysql-core
+      DB_CORE_PORT: 3306
+      DB_CORE_PASSWORD: ${DB_CORE_PASSWORD:-secret}
+      DB_AKADEMIK_HOST: mysql-akademik
+      DB_AKADEMIK_PORT: 3306
+      DB_AKADEMIK_PASSWORD: ${DB_AKADEMIK_PASSWORD:-secret}
+      DB_SARPRAS_HOST: mysql-sarpras
+      DB_SARPRAS_PORT: 3306
+      DB_SARPRAS_PASSWORD: ${DB_SARPRAS_PASSWORD:-secret}
+      DB_ANALITIK_HOST: mysql-analitik
+      DB_ANALITIK_PORT: 3306
+      DB_ANALITIK_PASSWORD: ${DB_ANALITIK_PASSWORD:-secret}
+      KLASTER_SERVICE_URL: http://klaster-service:8001
+    depends_on:
+      mysql-core:
+        condition: service_healthy
+    command: php artisan queue:work core --tries=3 --sleep=3
+
+volumes:
+  mysql_core_data:
+  mysql_akademik_data:
+  mysql_sarpras_data:
+  mysql_analitik_data:

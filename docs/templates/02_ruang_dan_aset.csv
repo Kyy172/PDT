@@ -1,0 +1,6 @@
+jenis_data,kode,nama,kategori_atau_jenis,ruang_kode,tahun_perolehan,nilai_perolehan,is_alat_praktik,status_k3,status
+ruang,R-X-01,Ruang Kelas X TJKT 1,kelas,,2020,0,0,layak,aktif
+ruang,BKL-01,Bengkel Fiber Optik TJKT,bengkel,,2022,0,0,layak,aktif
+kategori,KOMP,Komputer & Jaringan,,,5,0,0,,
+aset,AST-001,Fusion Splicer AI-9,KOMP,BKL-01,2024,18500000,1,aman,tersedia
+aset,AST-002,PC Workstation Lab 1,KOMP,BKL-01,2021,9500000,1,waspada,tersedia
